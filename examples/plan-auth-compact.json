@@ -1,0 +1,32 @@
+{
+  "m": "plan",
+  "d": "seq",
+  "t": "Auth Sequence",
+  "p": {
+    "1": "User",
+    "2": "ClientApp",
+    "3": "AuthServer",
+    "4": "ResourceServer"
+  },
+  "e": [
+    [1, 2, "->", "Submit Credentials"],
+    [2, 3, "->", "Validate Credentials"],
+    [3, 2, "-->", "Token Issued"],
+    [2, 4, "->", "Request Resource with Token"],
+    [4, 3, "->", "Validate Token"],
+    [3, 4, "-->", "Token Valid"],
+    [4, 2, "-->", "Resource Access Granted"],
+    [2, 1, "-->", "Access Granted"]
+  ],
+  "pc": [
+    "User submits credentials to ClientApp",
+    "ClientApp asks AuthServer to validate credentials",
+    "IF valid:",
+    "  AuthServer issues token to ClientApp",
+    "  ClientApp requests resource from ResourceServer with token",
+    "  ResourceServer validates token with AuthServer",
+    "  IF token valid:",
+    "    ResourceServer grants access to ClientApp",
+    "    ClientApp shows Access Granted to User"
+  ]
+}

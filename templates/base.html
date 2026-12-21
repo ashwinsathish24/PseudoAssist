@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}}</title>
+  <style>
+{{THEME_CSS}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="meta">
+      <h1>{{TITLE}}</h1>
+      <span class="badge">{{MODE}}</span>
+      <span class="badge">{{DIAGRAM_TYPE}}</span>
+    </div>
+    <button id="copy-mermaid" type="button">Copy Mermaid</button>
+  </header>
+
+  <main class="layout">
+    <section class="panel diagram-panel" aria-label="Architecture Diagram">
+      <div class="mermaid" id="mermaid-source">{{MERMAID_CODE}}</div>
+    </section>
+
+    <section class="panel code-panel" aria-label="Pseudocode" {{PSEUDO_HIDDEN}}>
+      <h2>Pseudocode</h2>
+      <pre><code>{{PSEUDOCODE}}</code></pre>
+    </section>
+
+    <section class="panel notes-panel" aria-label="Notes" {{NOTES_HIDDEN}}>
+      <h2>Notes</h2>
+      <ul>
+        {{NOTES_ITEMS}}
+      </ul>
+    </section>
+  </main>
+
+  <script type="module">
+{{VIEWER_JS}}
+  </script>
+</body>
+</html>

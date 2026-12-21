@@ -1,0 +1,21 @@
+{
+  "m": "review",
+  "d": "seq",
+  "t": "Webhook Sync Review",
+  "p": {
+    "1": "Provider",
+    "2": "ApiGateway",
+    "3": "Worker",
+    "4": "Database"
+  },
+  "e": [
+    [1, 2, "->", "POST /webhook"],
+    [2, 3, "->", "Enqueue event"],
+    [3, 4, "->", "Upsert record"],
+    [4, 3, "-->", "OK"],
+    [2, 1, "-->", "202 Accepted"]
+  ],
+  "n": [
+    "Retry policy not found in reviewed handler"
+  ]
+}
