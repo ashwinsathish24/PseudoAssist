@@ -1,15 +1,15 @@
 ---
-name: PseudoAssist
-description: Generate compact architectural diagrams (Mermaid sequenceDiagram by default, plus optional gantt/flowchart) and simple fenced pseudocode from either a greenfield requirement (Plan mode) or existing context/codebase/attachments (Review mode). Emits only ID-compacted JSON helper tokens for Python scripts to render into a theme-aware HTML file and open in the user's preferred browser.
+name: pseudoassist
+description: Generate compact architectural diagrams (Mermaid sequenceDiagram by default for code/systems, flowchart concept explainer for non-code documents) and fenced pseudocode from greenfield requirements (Plan mode), existing context/attachments (Explain mode), or targeted patches (Modify mode), rendered to a greyscale, zoomable HTML file via Python scripts.
 ---
 
 # PseudoAssist
 
 ## Core Rules
-1. **Never write HTML, CSS, or JS.** Emit only the compact JSON token payload + simple fenced pseudocode.
-2. **Default diagram type:** `sequenceDiagram` (`"d": "seq"`).
-3. **Concise output:** No prose filler. Emit only the required payload, fenced pseudocode, one-line status with output path, and short follow-ups **only** when crucial logic is ambiguous.
-4. **Python fallback:** Scripts require Python 3. If script execution fails because Python is missing or unavailable, **never install Python**. Stop and tell the user that Python 3 must be installed to render and open the HTML diagram, while still providing the compact token payload and fenced pseudocode.
+1. **No raw markup or payload in final response:** Never write HTML, CSS, or JS, and **never** output the JSON token payload in the final response. The final response may contain **only** a concise summary of the plan/explanation/modification, any **CRITICAL** contradictions or notices, and the generated `.html` path.
+2. **Default diagram type:** `sequenceDiagram` (`"d": "seq"`) for code/system flows; **concept explainer** (`"d": "flow"`) for non-code documents (see `modes/explain.md`). Keep pseudocode strictly in the **PseudoExplanation** tab (`"pc"`).
+3. **Header title validation:** The payload's `"t"` field populates the HTML `<title>` and `<h1>` header — it must be a clean, non-empty, human-readable title (no mode/type boilerplate or placeholder text).
+4. **Python runtime & fallback:** Scripts require Python 3 (stdlib only). Before failing, check `python3`, `python`, `py -3`, or an existing runtime via `uv` (`uv run python`), `conda`, `poetry`, `pipenv`, or `pdm`—not just the Microsoft Store `python` alias. If no usable interpreter is found, **never install Python**; tell the user Python 3 is required to render and open the HTML diagram, and still return the summary and any critical notices (per Rule 1).
 
 ## Conditional Context-Injection Map
 Load **only** the files needed for the current request:
@@ -18,7 +18,8 @@ Load **only** the files needed for the current request:
 |---|---|
 | Always | `schema/token-envelope.md`, `schema/id-compaction.md`, `schema/pseudocode-fences.md` |
 | Mode: **Plan** (new requirement from scratch) | `modes/plan.md` |
-| Mode: **Review** (codebase, file, or attachment provided) | `modes/review.md` |
+| Mode: **Explain** (codebase, file, or attachment provided) | `modes/explain.md` |
+| Mode: **Modify** (feedback patch / targeted update to existing diagram) | `modes/modify.md` |
 | Diagram: `seq` (default) | `diagrams/sequence.md` |
 | Diagram: `gantt` (timeline/schedule) | `diagrams/gantt.md` |
 | Diagram: `flow` (architecture/branching) | `diagrams/flowchart.md` |
@@ -26,16 +27,13 @@ Load **only** the files needed for the current request:
 | Reference payload needed | `examples/plan-auth-compact.json` or `examples/review-context-compact.json` |
 
 ## Execution Pipeline
-1. Choose mode (`plan` or `review`) and diagram type (`seq` default, `gantt`, or `flow`).
-2. Read the matching injected files from the table above.
-3. If crucial logic is ambiguous, ask concise follow-up questions per `ambiguity/followup-rules.md` before finalizing (or state minimal explicit assumptions if non-blocking).
-4. Produce:
-   - Compact JSON token payload (following `schema/token-envelope.md` and `schema/id-compaction.md`).
-   - Simple fenced pseudocode (following `schema/pseudocode-fences.md`).
-5. Write the JSON payload to a temporary/output JSON file and run:
+1. Choose mode (`plan`, `explain`, or `modify`) and diagram type (per Rule 2).
+2. Load the matching files from the map above.
+3. Resolve crucial ambiguities using `ambiguity/followup-rules.md` before finalizing (or state minimal assumptions if non-blocking).
+4. Write the compact JSON token payload (following the loaded `schema/` files, including a validated `"t"` per Rule 3) to a temporary `.json` file. Do **not** print it in the chat.
+5. Run (using the first available Python 3 runner per Rule 4, e.g. `python3`, `python`, `py -3`, or `uv run python`):
    ```text
-   python scripts/render_diagram.py <payload.json> [--out <path.html>] [--browser <name>] [--no-open]
+   python3 scripts/render_diagram.py <payload.json> [--out <path.html>] [--browser <name>] [--no-open]
    ```
-   - `render_diagram.py` automatically validates tokens (via `validate_tokens.py`), builds Mermaid syntax, renders `templates/base.html` + `templates/theme.css` + `templates/viewer.js`, and calls `open_browser.py` unless `--no-open` is passed.
-6. If `python` is not found or fails with a missing-runtime error, **do not install Python** — inform the user that Python 3 must be installed, and return the fenced JSON token payload + pseudocode.
-7. Report completion in one line with the generated `.html` path.
+   This validates tokens via `validate_tokens.py`, renders `templates/`, and opens the browser unless `--no-open` is passed. If no Python 3 runtime is available, apply Rule 4.
+6. Verify the render succeeded and the HTML header matches `"t"` (Rule 3), then respond per Rule 1.

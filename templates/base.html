@@ -9,32 +9,62 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="meta">
+  <div class="app">
+    <header class="topbar">
       <h1>{{TITLE}}</h1>
-      <span class="badge">{{MODE}}</span>
-      <span class="badge">{{DIAGRAM_TYPE}}</span>
+      <div class="topbar-actions">
+        <div class="diff-toggle" id="diff-toggle" role="group" aria-label="Diff view" {{DIFF_HIDDEN}}>
+          <button type="button" class="diff-btn" data-view="before">Before</button>
+          <button type="button" class="diff-btn" data-view="after">After</button>
+          <button type="button" class="diff-btn is-active" data-view="diff">Diff</button>
+        </div>
+        <button id="copy-feedback" type="button" hidden>Copy Feedback</button>
+        <button id="export-svg" type="button">SVG</button>
+        <button id="export-png" type="button">PNG</button>
+        <button id="copy-mermaid" type="button">Copy Mermaid</button>
+      </div>
+    </header>
+
+    <main class="diagram-viewport" id="diagram-viewport" aria-label="Architecture Diagram">
+      <div class="diagram-stage" id="diagram-stage">
+        <div class="mermaid" id="mermaid-source">{{MERMAID_CODE}}</div>
+      </div>
+    </main>
+
+    <div class="annotation-popover" id="annotation-popover" hidden>
+      <div class="annotation-target" id="annotation-target"></div>
+      <div class="annotation-row">
+        <input id="annotation-input" type="text" placeholder="Add review note (e.g. missing retry)" />
+        <button id="annotation-save" type="button">Pin</button>
+        <button id="annotation-cancel" type="button">Cancel</button>
+      </div>
     </div>
-    <button id="copy-mermaid" type="button">Copy Mermaid</button>
-  </header>
 
-  <main class="layout">
-    <section class="panel diagram-panel" aria-label="Architecture Diagram">
-      <div class="mermaid" id="mermaid-source">{{MERMAID_CODE}}</div>
-    </section>
+    <script type="application/json" id="pa-meta">{{PA_META_JSON}}</script>
 
-    <section class="panel code-panel" aria-label="Pseudocode" {{PSEUDO_HIDDEN}}>
-      <h2>Pseudocode</h2>
-      <pre><code>{{PSEUDOCODE}}</code></pre>
-    </section>
-
-    <section class="panel notes-panel" aria-label="Notes" {{NOTES_HIDDEN}}>
-      <h2>Notes</h2>
-      <ul>
-        {{NOTES_ITEMS}}
-      </ul>
-    </section>
-  </main>
+    <footer class="bottom-dock" aria-label="Diagram details">
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn" type="button" role="tab" data-tab="pseudo" aria-selected="false">PseudoExplanation</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="notes" aria-selected="false">Notes</button>
+        <button class="tab-btn" type="button" role="tab" data-tab="glossary" aria-selected="false">Glossary</button>
+      </div>
+      <div class="tab-panels" id="tab-panels" hidden>
+        <section class="tab-panel" id="panel-pseudo" role="tabpanel" hidden>
+          <pre><code>{{PSEUDOCODE}}</code></pre>
+        </section>
+        <section class="tab-panel" id="panel-notes" role="tabpanel" hidden>
+          <ul>
+            {{NOTES_ITEMS}}
+          </ul>
+        </section>
+        <section class="tab-panel" id="panel-glossary" role="tabpanel" hidden>
+          <dl class="glossary-list">
+            {{GLOSSARY_ITEMS}}
+          </dl>
+        </section>
+      </div>
+    </footer>
+  </div>
 
   <script type="module">
 {{VIEWER_JS}}
